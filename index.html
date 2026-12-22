@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<title>برای بابا</title>
+<link rel="stylesheet" href="style.css">
+<style>body{display:grid;place-items:center;text-align:center}section{background:#020d24df;border:1px solid #dbb77777;border-radius:20px;padding:24px;width:min(90%,450px)}h1{font-size:42px}p{font-size:17px;margin:24px 0 8px}</style>
+<body>
+<div class="sky"></div>
+<section><h1>برای بابا</h1><p role="status">این نامه خصوصیه. لطفاً لینک کامل رو از پیامی که برات فرستادم باز کن.</p></section>
+<script>
+window.addEventListener("hashchange",()=>location.reload());
+(async()=>{
+  const secret=location.hash.slice(1);
+  if(!/^[a-zA-Z0-9_-]{43}$/.test(secret))return;
+  const status=document.querySelector('p');
+  status.textContent='دارم نامه‌ت رو باز می‌کنم…';
+  let data;
+  try {
+    const response=await fetch('letter.bin',{cache:'no-store'});
+    if(!response.ok)throw Error();
+    data=new Uint8Array(await response.arrayBuffer());
+  } catch {
+    status.textContent='نامه دانلود نشد. اینترنتت رو بررسی کن و صفحه رو دوباره باز کن.';
+    return;
+  }
+  try {
+    const raw=Uint8Array.from(atob(secret.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0));
+    const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+    const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},key,data.slice(12));
+    document.open();
+    document.write(new TextDecoder().decode(plain));
+    document.close();
+  } catch {
+    status.textContent='نامه باز نشد. لطفاً لینک کامل رو توی مرورگر گوشی باز کن.';
+  }
+})();
+</script>
+</body>
+</html>
